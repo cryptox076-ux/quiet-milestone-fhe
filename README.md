@@ -78,6 +78,10 @@ Result: **14 passing** (Hardhat 3 + `@fhevm/hardhat-plugin-v3` mock coprocessor)
 
 ## Web demo
 
+Live demo (GitHub Pages): https://cryptox076-ux.github.io/quiet-milestone-fhe/
+
+Demo video script: [docs/demo-video-script.md](docs/demo-video-script.md)
+
 ```bash
 cd web
 npm install
