@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QuietMilestone — confidential milestone escrow on BNB Chain</title>
+    <script type="module" crossorigin src="/quiet-milestone-fhe/assets/index-DZmPbeuW.js"></script>
+    <link rel="stylesheet" crossorigin href="/quiet-milestone-fhe/assets/index-DXyuCS7n.css">
+  </head>
+  <body>
+    <header class="top">
+      <div>
+        <p class="eyebrow">BNB Chain Privacy Hackathon · Zama Track</p>
+        <h1>QuietMilestone</h1>
+        <p class="sub">Confidential milestone escrow for staged work. Milestone amounts and balances are encrypted with Zama FHE; only progress is public.</p>
+      </div>
+      <nav class="modes" role="tablist">
+        <button id="tab-sim" class="mode active" role="tab">Walkthrough (no wallet)</button>
+        <button id="tab-live" class="mode" role="tab">BSC Testnet (live)</button>
+      </nav>
+    </header>
+
+    <main>
+      <section id="sim" class="panel">
+        <div class="story">
+          <strong>Scenario.</strong> A homeowner (client) hires a renovation contractor and pays in stages with a confidential
+          stablecoin (ERC-7984). Neighbours and competitors can see <em>that</em> a stage was approved, but not how much each
+          stage costs or how much is left in escrow.
+        </div>
+
+        <ol class="steps" id="steps">
+          <li data-step="0"><span>1</span>Create milestones</li>
+          <li data-step="1"><span>2</span>Fund (encrypted)</li>
+          <li data-step="2"><span>3</span>Deliver &amp; approve</li>
+          <li data-step="3"><span>4</span>Refund / cancel</li>
+        </ol>
+
+        <div class="grid">
+          <div class="card">
+            <h2>Client actions</h2>
+            <label>Milestone amount (kept secret) <input id="m-amt" type="number" min="1" value="300" /></label>
+            <button id="b-add">Add encrypted milestone</button>
+            <label>Fund amount (kept secret) <input id="f-amt" type="number" min="1" value="1000" /></label>
+            <button id="b-fund">Fund escrow with confidential tokens</button>
+            <button id="b-stranger" class="ghost">Stranger tries to deposit 400</button>
+            <button id="b-cancel" class="danger">Cancel &amp; refund unreleased funds</button>
+          </div>
+
+          <div class="card">
+            <h2>Contractor actions</h2>
+            <label>Milestone
+              <select id="msel"></select>
+            </label>
+            <button id="b-submit">Submit milestone as delivered</button>
+            <h2 class="mt">Client approval</h2>
+            <button id="b-approve">Approve selected milestone</button>
+            <p class="hint">Approval releases <code>min(milestone, escrowed)</code> with <code>FHE.select</code>. If the escrow is short, it pays what is there and still succeeds, so the shortfall is never revealed by a revert.</p>
+          </div>
+
+          <div class="card wide">
+            <div class="row">
+              <h2>On-chain view</h2>
+              <label class="viewer">View as
+                <select id="viewer">
+                  <option value="public">Public observer</option>
+                  <option value="client">Client (can decrypt own data)</option>
+                  <option value="contractor">Contractor</option>
+                </select>
+              </label>
+            </div>
+            <div class="balances">
+              <div><span>Escrowed</span><b id="v-esc"></b></div>
+              <div><span>Released to contractor</span><b id="v-rel"></b></div>
+              <div><span>Refunded to client</span><b id="v-ref"></b></div>
+              <div><span>Project</span><b id="v-state"></b></div>
+            </div>
+            <table>
+              <thead><tr><th>#</th><th>Amount</th><th>Status (public)</th></tr></thead>
+              <tbody id="mtable"></tbody>
+            </table>
+          </div>
+
+          <div class="card wide">
+            <div class="row"><h2>Transaction log</h2><button id="b-reset" class="ghost small">Reset walkthrough</button></div>
+            <ul id="log" class="log"></ul>
+          </div>
+        </div>
+        <p class="note">Walkthrough mode runs the same rules as <code>QuietMilestone.sol</code> in your browser (encrypted values are shown as ciphertext handles). It needs no wallet and no tBNB. The contract itself is verified by the Hardhat + FHEVM test suite in this repo.</p>
+      </section>
+
+      <section id="live" class="panel hidden">
+        <div class="card">
+          <h2>BSC Testnet</h2>
+          <p>Network: BNB Smart Chain Testnet (chain id 97). Confidential token: cUSDCMock (ERC-7984)
+            <a href="https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78" target="_blank" rel="noreferrer">0xbD87…9e78</a>.</p>
+          <label>QuietMilestone address <input id="live-addr" placeholder="0x… (filled automatically after deployment)" /></label>
+          <div class="row">
+            <button id="b-connect">Connect wallet</button>
+            <button id="b-read" class="ghost">Read public state</button>
+          </div>
+          <p id="live-status" class="hint"></p>
+          <pre id="live-out"></pre>
+        </div>
+        <div class="card">
+          <h2>How a live funding transaction works</h2>
+          <ol>
+            <li>Client encrypts the amount in the browser with the Zama relayer SDK, bound to cUSDCMock and the client address.</li>
+            <li>Client calls <code>cUSDCMock.confidentialTransferAndCall(escrow, handle, proof, "")</code>.</li>
+            <li>The token moves <code>min(amount, client balance)</code> (silently 0 if insufficient) and calls <code>escrow.onConfidentialTransferReceived</code>, which credits the encrypted amount actually moved.</li>
+            <li>Contractor calls <code>submit(id)</code>; client calls <code>approve(id)</code>; the escrow transfers encrypted tokens to the contractor.</li>
+            <li>Client calls <code>cancel()</code> to get every unreleased token back.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Why this is different from a plain escrow</h2>
+        <div class="compare">
+          <div><h3>Plain escrow</h3><ul><li>Deposit, milestone prices and payouts are visible to everyone.</li><li>A revert on "insufficient funds" tells observers the balance.</li><li>Refunds reveal the remaining balance.</li></ul></div>
+          <div><h3>QuietMilestone</h3><ul><li>Amounts, escrowed balance, released and refunded totals are FHE ciphertexts.</li><li>Shortfalls are handled with <code>FHE.select</code>; no balance-dependent revert.</li><li>Refund on cancel is an encrypted token transfer.</li><li>Holds real ERC-7984 tokens, not an internal ledger.</li></ul></div>
+        </div>
+        <p class="note">Public by design: client and contractor addresses, number of milestones, milestone status, the cancelled flag, and event timing.</p>
+      </section>
+    </main>
+    <footer>Source: <a href="https://github.com/cryptox076-ux/quiet-milestone-fhe">github.com/cryptox076-ux/quiet-milestone-fhe</a></footer>
+  </body>
+</html>
