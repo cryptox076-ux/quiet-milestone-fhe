@@ -10,6 +10,8 @@ void describe('QuietMilestone (ERC-7984 custody)', async function () {
   const [client, contractor, stranger] = await viem.getWalletClients();
 
   type Addr = `0x${string}`;
+  type Token = Awaited<ReturnType<typeof viem.deployContract<'MockConfidentialUSD'>>>;
+  type Escrow = Awaited<ReturnType<typeof viem.deployContract<'QuietMilestone'>>>;
 
   async function deploy() {
     const token = await viem.deployContract('MockConfidentialUSD', []);
@@ -27,18 +29,18 @@ void describe('QuietMilestone (ERC-7984 custody)', async function () {
     return fhevm.helpers.decryptUint64({ euint64: handle, contractAddress, userAddress: user });
   }
 
-  async function tokenBalance(token: any, who: { account: { address: Addr } }) {
-    const h = (await token.read.confidentialBalanceOf([who.account.address])) as Addr;
+  async function tokenBalance(token: Token, who: { account: { address: Addr } }) {
+    const h = await token.read.confidentialBalanceOf([who.account.address]);
     if (h === '0x0000000000000000000000000000000000000000000000000000000000000000') return 0n;
     return clear(h, token.address, who.account.address);
   }
 
-  async function addMilestone(escrow: any, amount: bigint) {
+  async function addMilestone(escrow: Escrow, amount: bigint) {
     const m = await enc(amount, escrow.address, client.account.address);
     await escrow.write.addMilestone([m.externalEuint64, m.inputProof]);
   }
 
-  async function fund(token: any, escrow: any, amount: bigint, from = client) {
+  async function fund(token: Token, escrow: Escrow, amount: bigint, from = client) {
     const f = await enc(amount, token.address, from.account.address);
     const hash = await token.write.confidentialTransferAndCall(
       [escrow.address, f.externalEuint64, f.inputProof, '0x'],
@@ -47,11 +49,11 @@ void describe('QuietMilestone (ERC-7984 custody)', async function () {
     return publicClient.waitForTransactionReceipt({ hash });
   }
 
-  async function escrowed(escrow: any) {
+  async function escrowed(escrow: Escrow) {
     return clear(await escrow.read.escrowBalance(), escrow.address, client.account.address);
   }
 
-  async function released(escrow: any) {
+  async function released(escrow: Escrow) {
     return clear(await escrow.read.contractorBalance(), escrow.address, contractor.account.address);
   }
 
@@ -74,7 +76,9 @@ void describe('QuietMilestone (ERC-7984 custody)', async function () {
     const token = await viem.deployContract('MockConfidentialUSD', []);
     await reverts(viem.deployContract('QuietMilestone', [token.address, '0x0000000000000000000000000000000000000000']));
     await reverts(viem.deployContract('QuietMilestone', [token.address, client.account.address]));
-    await reverts(viem.deployContract('QuietMilestone', ['0x0000000000000000000000000000000000000000', contractor.account.address]));
+    await reverts(
+      viem.deployContract('QuietMilestone', ['0x0000000000000000000000000000000000000000', contractor.account.address]),
+    );
   });
 
   void it('happy path: fund with confidential tokens, submit, approve, contractor receives real tokens', async function () {
@@ -246,10 +250,10 @@ void describe('QuietMilestone (ERC-7984 custody)', async function () {
     await escrow.write.approve([0n]);
     await escrow.write.cancel();
 
-    const esc = (await escrow.read.escrowBalance()) as Addr;
-    const rel = (await escrow.read.contractorBalance()) as Addr;
-    const ref = (await escrow.read.refundedToClient()) as Addr;
-    const amt = (await escrow.read.milestoneAmount([0n])) as Addr;
+    const esc = await escrow.read.escrowBalance();
+    const rel = await escrow.read.contractorBalance();
+    const ref = await escrow.read.refundedToClient();
+    const amt = await escrow.read.milestoneAmount([0n]);
 
     assert.equal(await clear(esc, escrow.address, client.account.address), 0n);
     assert.equal(await clear(rel, escrow.address, client.account.address), 300n);
@@ -267,7 +271,7 @@ void describe('QuietMilestone (ERC-7984 custody)', async function () {
     await reverts(clear(ref, escrow.address, contractor.account.address));
 
     // Token balances: only the holder can decrypt its own confidential balance.
-    const contractorToken = (await token.read.confidentialBalanceOf([contractor.account.address])) as Addr;
+    const contractorToken = await token.read.confidentialBalanceOf([contractor.account.address]);
     assert.equal(await clear(contractorToken, token.address, contractor.account.address), 300n);
     await reverts(clear(contractorToken, token.address, stranger.account.address));
     await reverts(clear(contractorToken, token.address, client.account.address));

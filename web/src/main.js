@@ -8,7 +8,7 @@ let handleSeq = 0;
 
 function handle() {
   handleSeq += 1;
-  const hex = (handleSeq * 2654435761 % 0xffffffff).toString(16).padStart(8, '0');
+  const hex = ((handleSeq * 2654435761) % 0xffffffff).toString(16).padStart(8, '0');
   return '0x' + hex + '…' + ((handleSeq * 40503) % 0xffff).toString(16).padStart(4, '0');
 }
 
@@ -54,7 +54,16 @@ function render() {
   tb.innerHTML = '';
   state.milestones.forEach((m, i) => {
     const tr = document.createElement('tr');
-    tr.innerHTML = '<td>' + i + '</td><td class="' + (isParty ? '' : 'cipher') + '"></td><td><span class="pill s' + m.status + '">' + STATUS[m.status] + '</span></td>';
+    tr.innerHTML =
+      '<td>' +
+      i +
+      '</td><td class="' +
+      (isParty ? '' : 'cipher') +
+      '"></td><td><span class="pill s' +
+      m.status +
+      '">' +
+      STATUS[m.status] +
+      '</span></td>';
     tr.children[1].textContent = fmt(m.amount, isParty);
     tb.appendChild(tr);
   });
@@ -66,7 +75,11 @@ function render() {
   if (prev && Number(prev) < state.milestones.length) sel.value = prev;
 
   document.querySelectorAll('#steps li').forEach((li) => {
-    li.classList.toggle('done', Number(li.dataset.step) <= state.reached && (Number(li.dataset.step) < state.reached || state.reached > 0 || state.milestones.length > 0));
+    li.classList.toggle(
+      'done',
+      Number(li.dataset.step) <= state.reached &&
+        (Number(li.dataset.step) < state.reached || state.reached > 0 || state.milestones.length > 0),
+    );
   });
   $('b-cancel').disabled = state.cancelled;
 }
@@ -80,7 +93,10 @@ $('b-add').onclick = () => {
   const amt = BigInt(Math.max(0, Math.floor(Number($('m-amt').value) || 0)));
   if (amt === 0n) return log('Enter a milestone amount above 0.', 'err');
   state.milestones.push({ amount: Number(amt), status: 0 });
-  log('addMilestone(enc ' + amt + '): milestone #' + (state.milestones.length - 1) + ' stored as ciphertext ' + handle(), 'priv');
+  log(
+    'addMilestone(enc ' + amt + '): milestone #' + (state.milestones.length - 1) + ' stored as ciphertext ' + handle(),
+    'priv',
+  );
   render();
 };
 
@@ -90,12 +106,24 @@ function deposit(from, amt) {
   state[balKey] -= moved;
   if (from !== 'client' || state.cancelled) {
     state[balKey] += moved;
-    log('confidentialTransferAndCall from ' + from + ': deposit returned to sender in the same tx (sender is not the client, or project cancelled).', 'priv');
+    log(
+      'confidentialTransferAndCall from ' +
+        from +
+        ': deposit returned to sender in the same tx (sender is not the client, or project cancelled).',
+      'priv',
+    );
     return;
   }
   state.escrowed += moved;
   state.reached = Math.max(state.reached, 1);
-  log('confidentialTransferAndCall(escrow, enc ' + amt + '): escrow credited the encrypted amount actually moved' + (moved === 0 ? ' (0, client balance too low; no revert)' : '') + '.', 'priv');
+  log(
+    'confidentialTransferAndCall(escrow, enc ' +
+      amt +
+      '): escrow credited the encrypted amount actually moved' +
+      (moved === 0 ? ' (0, client balance too low; no revert)' : '') +
+      '.',
+    'priv',
+  );
 }
 
 $('b-fund').onclick = () => {
@@ -133,7 +161,14 @@ $('b-approve').onclick = () => {
   m.status = 2;
   state.reached = Math.max(state.reached, 2);
   const capped = payout < m.amount;
-  log('approve(' + id + '): released encrypted payout = min(milestone, escrowed)' + (capped ? '. Escrow was short, payout silently capped; tx still succeeded.' : '.') + ' Public observers only see status Released.', 'priv');
+  log(
+    'approve(' +
+      id +
+      '): released encrypted payout = min(milestone, escrowed)' +
+      (capped ? '. Escrow was short, payout silently capped; tx still succeeded.' : '.') +
+      ' Public observers only see status Released.',
+    'priv',
+  );
   render();
 };
 
@@ -145,7 +180,10 @@ $('b-cancel').onclick = () => {
   state.refunded += refund;
   state.clientTokens += refund;
   state.reached = 3;
-  log('cancel(): refunded the encrypted remaining escrow to the client. Released milestones stay with the contractor.', 'priv');
+  log(
+    'cancel(): refunded the encrypted remaining escrow to the client. Released milestones stay with the contractor.',
+    'priv',
+  );
   render();
 };
 
@@ -187,7 +225,10 @@ $('b-connect').onclick = async () => {
   try {
     const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
     const chain = await window.ethereum.request({ method: 'eth_chainId' });
-    $('live-status').textContent = 'Connected ' + accounts[0] + (chain === '0x61' ? ' on BSC Testnet.' : ' (switch the wallet to BSC Testnet, chain id 97).');
+    $('live-status').textContent =
+      'Connected ' +
+      accounts[0] +
+      (chain === '0x61' ? ' on BSC Testnet.' : ' (switch the wallet to BSC Testnet, chain id 97).');
   } catch (e) {
     $('live-status').textContent = 'Wallet connection failed: ' + (e.message || e);
   }
@@ -196,7 +237,9 @@ $('b-connect').onclick = async () => {
 $('b-read').onclick = async () => {
   const addr = $('live-addr').value.trim();
   if (!isAddress(addr)) {
-    $('live-status').textContent = DEPLOYED ? 'Enter a valid address.' : 'Not deployed to BSC testnet yet: the throwaway deployer has no tBNB (faucet needs a manual claim). Paste an address after deployment.';
+    $('live-status').textContent = DEPLOYED
+      ? 'Enter a valid address.'
+      : 'Not deployed to BSC testnet yet: the throwaway deployer has no tBNB (faucet needs a manual claim). Paste an address after deployment.';
     return;
   }
   try {
@@ -209,9 +252,15 @@ $('b-read').onclick = async () => {
       pub.readContract({ address: addr, abi, functionName: 'milestoneCount' }),
     ]);
     const statuses = [];
-    for (let i = 0n; i < count; i++) statuses.push(STATUS[await pub.readContract({ address: addr, abi, functionName: 'statusOf', args: [i] })]);
-    $('live-out').textContent = JSON.stringify({ block: Number(block), client, contractor, token, cancelled, milestoneCount: Number(count), statuses }, null, 2);
-    $('live-status').textContent = 'Read public state at block ' + block + '. Encrypted balances are only decryptable by allowed parties.';
+    for (let i = 0n; i < count; i++)
+      statuses.push(STATUS[await pub.readContract({ address: addr, abi, functionName: 'statusOf', args: [i] })]);
+    $('live-out').textContent = JSON.stringify(
+      { block: Number(block), client, contractor, token, cancelled, milestoneCount: Number(count), statuses },
+      null,
+      2,
+    );
+    $('live-status').textContent =
+      'Read public state at block ' + block + '. Encrypted balances are only decryptable by allowed parties.';
   } catch (e) {
     $('live-status').textContent = 'Read failed: ' + (e.shortMessage || e.message || e);
   }

@@ -4,7 +4,7 @@ Confidential milestone escrow for staged work, built for the **BNB Chain Privacy
 (https://hackquest.io/en/hackathons/BNB-Privacy-Hackathon).
 
 A client (for example a homeowner doing a self-managed renovation) pays a contractor in stages using a confidential
-ERC-7984 token such as **cUSDCMock** on BNB Chain testnet. Everyone can see *that* a stage was delivered and approved.
+ERC-7984 token such as **cUSDCMock** on BNB Chain testnet. Everyone can see _that_ a stage was delivered and approved.
 Nobody except the two parties can see how much each stage costs, how much is held in escrow, or how much has been paid out.
 
 ## Architecture
@@ -20,25 +20,25 @@ Nobody except the two parties can see how much each stage costs, how much is hel
  client ───── cancel() ────────────────▶ QuietMilestone ── confidentialTransfer(client, remaining escrow) ──────────▶ token
 ```
 
-| Contract | Role |
-| --- | --- |
-| `contracts/QuietMilestone.sol` | Escrow. Implements `IERC7984Receiver`, custodies the confidential token, releases milestones, refunds on cancel. |
+| Contract                                  | Role                                                                                                                                                                                                           |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `contracts/QuietMilestone.sol`            | Escrow. Implements `IERC7984Receiver`, custodies the confidential token, releases milestones, refunds on cancel.                                                                                               |
 | `contracts/mocks/MockConfidentialUSD.sol` | Local ERC-7984 token (OpenZeppelin Confidential Contracts) with an open `faucet` for tests and demos. On BSC testnet the escrow points at the official cUSDCMock `0xbD875FBC6048461f703691793049Da082CeF9e78`. |
-| `web/` | Vite web demo: interactive walkthrough (no wallet) plus a BSC testnet panel. |
-| `scripts/deploy-bsc-testnet.mjs` | Deploys to BSC testnet (chain id 97) with a testnet-only key. |
+| `web/`                                    | Vite web demo: interactive walkthrough (no wallet) plus a BSC testnet panel.                                                                                                                                   |
+| `scripts/deploy-bsc-testnet.mjs`          | Deploys to BSC testnet (chain id 97) with a testnet-only key.                                                                                                                                                  |
 
 Libraries: `@fhevm/solidity` 0.14 (`ZamaMultiChainConfig`, supports BSC testnet chain id 97), `@openzeppelin/confidential-contracts` ERC-7984.
 
 ## Privacy model
 
-| Data | Visibility |
-| --- | --- |
-| Milestone amounts | Encrypted. Decryptable by the client and the contractor. |
-| Escrowed token balance | Encrypted. Decryptable by the client. |
-| Total released to contractor | Encrypted. Decryptable by the client and the contractor. |
-| Total refunded to client | Encrypted. Decryptable by the client. |
-| Token balances of each wallet | Encrypted by ERC-7984. Decryptable by the holder. |
-| Milestone count, milestone status, cancelled flag, party addresses, event timing | Public |
+| Data                                                                             | Visibility                                               |
+| -------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Milestone amounts                                                                | Encrypted. Decryptable by the client and the contractor. |
+| Escrowed token balance                                                           | Encrypted. Decryptable by the client.                    |
+| Total released to contractor                                                     | Encrypted. Decryptable by the client and the contractor. |
+| Total refunded to client                                                         | Encrypted. Decryptable by the client.                    |
+| Token balances of each wallet                                                    | Encrypted by ERC-7984. Decryptable by the holder.        |
+| Milestone count, milestone status, cancelled flag, party addresses, event timing | Public                                                   |
 
 Rules that keep balances from leaking:
 
