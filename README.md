@@ -103,6 +103,10 @@ Use a throwaway testnet-only key. The official faucet (https://www.bnbchain.org/
 
 Status: ready to deploy. Not yet deployed because the throwaway deployer has 0 tBNB and the faucet requires a manual claim.
 
+## Submission draft
+
+[HackQuest submission text](docs/hackquest-submission-draft.md) describes the project and lists the items still needed before submission.
+
 ## License
 
 BSD-3-Clause-Clear (template) — see LICENSE.
