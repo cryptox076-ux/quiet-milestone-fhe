@@ -34,9 +34,17 @@
           <li data-step="3"><span>4</span>Refund / cancel</li>
         </ol>
 
+        <div class="card" style="margin-bottom: 16px">
+          <h2>Guided scenarios</h2>
+          <p class="hint">Each scenario resets the walkthrough and starts as a public observer. Switch viewers afterwards to compare what each party can decrypt.</p>
+          <button id="b-shortfall">Run underfunded escrow scenario</button>
+          <button id="b-refund-scenario" class="ghost">Run cancellation and refund scenario</button>
+        </div>
+
         <div class="grid">
           <div class="card">
             <h2>Client actions</h2>
+            <p id="control-hint" class="hint"></p>
             <label>Milestone amount (kept secret) <input id="m-amt" type="number" min="1" value="300" /></label>
             <button id="b-add">Add encrypted milestone</button>
             <label>Fund amount (kept secret) <input id="f-amt" type="number" min="1" value="1000" /></label>

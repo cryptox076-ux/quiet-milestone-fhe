@@ -1,6 +1,6 @@
 # QuietMilestone demo video script (about 3 minutes)
 
-Draft, 2026-12-28. Not recorded yet. Target length: 2:45–3:00.
+Draft, updated 2026-12-30. Not recorded yet. Target length: 2:45–3:00.
 Demo: https://cryptox076-ux.github.io/quiet-milestone-fhe/
 Repo: https://github.com/cryptox076-ux/quiet-milestone-fhe
 
@@ -21,9 +21,9 @@ Screen: scroll to "Why this is different from a plain escrow".
 
 ## 0:40–1:10 · Create and fund
 
-Screen: Walkthrough tab. View as: Public observer. Add encrypted milestone 300, add a second milestone 500. Fund 1000.
+Screen: Walkthrough tab. Set View as to Client. Add encrypted milestone 300, add a second milestone 500, and fund 1000. Switch to Public observer.
 
-> The client creates two milestones, 300 and 500, and funds the escrow with 1,000 confidential tokens. As a public observer, every amount is a ciphertext handle. The log shows that funding happened, not how much.
+> The client creates two milestones, 300 and 500, and funds the escrow with 1,000 confidential tokens. Switching to a public observer hides those amounts in both the balances and the transaction log. The log shows that funding happened, not how much.
 
 Screen: switch View as to Client.
 
@@ -37,24 +37,22 @@ Screen: View as Public observer. Click "Stranger tries to deposit 400".
 
 ## 1:30–2:05 · Deliver, approve, silent shortfall
 
-Screen: select milestone 0, Submit, then Approve. Then select milestone 1, Submit, Approve.
+Screen: click "Run underfunded escrow scenario". Show the two Released milestones while viewing as Public observer. Then switch to Client, then Contractor, then Public observer.
 
-> The contractor submits the first stage and the client approves it. The escrow releases the milestone amount to the contractor with an encrypted transfer.
-> The second stage is 500, but less may be left in escrow. Approval computes the minimum of the milestone and the escrowed balance with FHE.select. If the escrow is short, it pays what is there and still succeeds. There is no revert, so an observer cannot learn that the balance was insufficient.
-
-Screen: View as Contractor, show released total; switch to Public observer, show handles.
+> This scenario creates milestones for 300 and 500, but funds only 600. Both milestones are released successfully. A public observer sees the same Released status and cannot tell from the log whether either payment was capped.
+> The client and the contractor can see that the releases were 300 and 300. Only the client can also see the remaining escrow balance. Switching back hides these details again.
 
 ## 2:05–2:25 · Cancel and refund
 
-Screen: Reset walkthrough if needed, fund, approve one milestone, then "Cancel & refund unreleased funds".
+Screen: click "Run cancellation and refund scenario", then switch to Client.
 
-> If the project stops, the client cancels. Whatever is still unreleased goes back to the client as an encrypted transfer. Later deposits are returned, and submit or approve are rejected because the cancelled flag is public.
+> If the project stops, the client cancels. Here the client funded 1,000 and released 300 to the contractor, so 700 returns to the client. The released payment stays with the contractor. Later deposits are returned, and no further milestone can be submitted or approved.
 
 ## 2:25–2:45 · Evidence
 
 Screen: terminal with `npx hardhat test` result, then the BSC testnet tab.
 
-> The contract holds real ERC-7984 confidential tokens through the confidentialTransferAndCall callback. Fourteen Hardhat tests cover the happy path, silent caps, stranger deposits, refunds, access control and decryption permissions.
+> The contract holds real ERC-7984 confidential tokens through the confidentialTransferAndCall callback. Hardhat tests cover the happy path, silent caps, stranger deposits, refunds, access control and decryption permissions, and separate browser-simulation tests check what each viewer sees in the demo.
 > [after deployment] On BSC testnet the escrow uses the official cUSDCMock token. This is the deployed contract address, and the live tab reads its public state.
 
 ## 2:45–3:00 · Close

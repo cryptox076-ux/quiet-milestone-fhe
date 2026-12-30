@@ -1,6 +1,6 @@
 # HackQuest submission draft
 
-Status: **draft, not submitted**. Prepared on 2026-12-29.
+Status: **draft, not submitted**. Prepared on 2026-12-29; updated on 2026-12-30.
 Event: BNB Chain Privacy Hackathon, Zama Track.
 Items in square brackets must be completed or confirmed before submission.
 
@@ -46,11 +46,15 @@ Both parties can decrypt milestone amounts and the total released. Only the clie
 
 The local test suite has 14 tests covering funding, approval, silent shortfall capping, returned deposits, cancellation and refunds, access control, milestone state rules, and decryption permissions.
 
+## Demo walkthrough
+
+The browser demo includes two repeatable guided scenarios: an underfunded escrow that still releases both milestones, and a cancellation that refunds the remaining balance. Switching between Public observer, Client and Contractor also updates the transaction log. Six automated tests in web/walkthrough.test.mjs check these views, the guided scenarios, reset behavior and failed live reads.
+
 ## Links and addresses
 
 - Repository: https://github.com/cryptox076-ux/quiet-milestone-fhe
 - Web demo: https://cryptox076-ux.github.io/quiet-milestone-fhe/
-- BSC testnet contract: [not yet deployed; add the address, deployment transaction, and BscScan link after deployment]
+- BSC testnet contract: [not yet deployed; deployer wallet needs BSC testnet tBNB from a faucet; add the address, deployment transaction, and BscScan link after deployment]
 - Token: cUSDCMock `0xbD875FBC6048461f703691793049Da082CeF9e78`
 - Demo video: [add public video URL; script in docs/demo-video-script.md]
 - X post: [add URL after the author confirms and publishes it]

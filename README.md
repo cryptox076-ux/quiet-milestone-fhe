@@ -110,3 +110,7 @@ Status: ready to deploy. Not yet deployed because the throwaway deployer has 0 t
 ## License
 
 BSD-3-Clause-Clear (template) — see LICENSE.
+
+## Demo walkthrough tests
+
+Run node --experimental-vm-modules --test web/walkthrough.test.mjs to test the browser walkthrough without a wallet. The guided scenarios show an underfunded payout and a cancellation refund.

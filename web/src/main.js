@@ -30,11 +30,23 @@ function reset() {
 
 const $ = (id) => document.getElementById(id);
 
-function log(msg, cls = '') {
-  const li = document.createElement('li');
-  li.textContent = msg;
-  if (cls) li.className = cls;
-  $('log').prepend(li);
+let entries = [];
+
+function log(msg, cls = '', views = {}) {
+  entries.unshift({ msg, cls, views });
+  renderLog();
+}
+
+function renderLog() {
+  const viewer = $('viewer').value;
+  const container = $('log');
+  container.innerHTML = '';
+  for (const entry of entries) {
+    const li = document.createElement('li');
+    li.textContent = entry.views[viewer] ?? entry.msg;
+    if (entry.cls) li.className = entry.cls;
+    container.appendChild(li);
+  }
 }
 
 function fmt(value, allowed) {
@@ -93,10 +105,12 @@ $('b-add').onclick = () => {
   const amt = BigInt(Math.max(0, Math.floor(Number($('m-amt').value) || 0)));
   if (amt === 0n) return log('Enter a milestone amount above 0.', 'err');
   state.milestones.push({ amount: Number(amt), status: 0 });
-  log(
-    'addMilestone(enc ' + amt + '): milestone #' + (state.milestones.length - 1) + ' stored as ciphertext ' + handle(),
-    'priv',
-  );
+  const id = state.milestones.length - 1;
+  const party = 'addMilestone: milestone #' + id + ' created with amount ' + Number(amt) + ' cUSD.';
+  log('MilestoneAdded: milestone #' + id + ' stored as ciphertext ' + handle() + '.', 'priv', {
+    client: party,
+    contractor: party,
+  });
   render();
 };
 
@@ -116,14 +130,15 @@ function deposit(from, amt) {
   }
   state.escrowed += moved;
   state.reached = Math.max(state.reached, 1);
-  log(
-    'confidentialTransferAndCall(escrow, enc ' +
+  log('Funded by client: encrypted deposit credited.', 'priv', {
+    client:
+      'Funded by client: ' +
+      moved +
+      ' of ' +
       amt +
-      '): escrow credited the encrypted amount actually moved' +
-      (moved === 0 ? ' (0, client balance too low; no revert)' : '') +
-      '.',
-    'priv',
-  );
+      ' cUSD credited' +
+      (moved === 0 ? ' (client balance too low; no revert).' : '.'),
+  });
 }
 
 $('b-fund').onclick = () => {
@@ -161,14 +176,17 @@ $('b-approve').onclick = () => {
   m.status = 2;
   state.reached = Math.max(state.reached, 2);
   const capped = payout < m.amount;
-  log(
+  const released =
     'approve(' +
-      id +
-      '): released encrypted payout = min(milestone, escrowed)' +
-      (capped ? '. Escrow was short, payout silently capped; tx still succeeded.' : '.') +
-      ' Public observers only see status Released.',
-    'priv',
-  );
+    id +
+    '): released ' +
+    payout +
+    ' cUSD' +
+    (capped ? '; escrow was short, so the payout was capped.' : '; milestone paid in full.');
+  log('MilestoneReleased: milestone #' + id + ' is Released.', 'priv', {
+    client: released,
+    contractor: 'approve(' + id + '): received ' + payout + ' cUSD.',
+  });
   render();
 };
 
@@ -187,12 +205,73 @@ $('b-cancel').onclick = () => {
   render();
 };
 
-$('viewer').onchange = render;
-$('b-reset').onclick = () => {
-  $('log').innerHTML = '';
+function clearWalkthrough() {
+  entries = [];
   reset();
+}
+
+function runShortfallScenario() {
+  clearWalkthrough();
+  $('viewer').value = 'public';
+  for (const amount of [300, 500]) {
+    $('m-amt').value = String(amount);
+    $('b-add').onclick();
+  }
+  $('f-amt').value = '600';
+  $('b-fund').onclick();
+  for (const id of [0, 1]) {
+    $('msel').value = String(id);
+    $('b-submit').onclick();
+    $('b-approve').onclick();
+  }
+}
+
+function runRefundScenario() {
+  clearWalkthrough();
+  $('viewer').value = 'public';
+  for (const amount of [300, 500]) {
+    $('m-amt').value = String(amount);
+    $('b-add').onclick();
+  }
+  $('f-amt').value = '1000';
+  $('b-fund').onclick();
+  $('msel').value = '0';
+  $('b-submit').onclick();
+  $('b-approve').onclick();
+  $('b-cancel').onclick();
+}
+
+$('b-shortfall').onclick = () => {
+  runShortfallScenario();
+  renderControls();
+};
+$('b-refund-scenario').onclick = () => {
+  runRefundScenario();
+  renderControls();
+};
+
+// The action panels are simulation controls. Hide their plaintext input fields
+// while presenting the page as a non-client viewer.
+function renderControls() {
+  const isClient = $('viewer').value === 'client';
+  for (const id of ['m-amt', 'f-amt']) {
+    $(id).classList.toggle('hidden', !isClient);
+  }
+  $('control-hint').textContent = isClient
+    ? 'Edit the amounts used by the simulated client actions.'
+    : 'Amounts are hidden in this view. Client action buttons use the amounts last set in the Client view; switch to Client to edit them.';
+}
+
+$('viewer').onchange = () => {
+  render();
+  renderLog();
+  renderControls();
+};
+$('b-reset').onclick = () => {
+  clearWalkthrough();
 };
 reset();
+renderControls();
 
 // ---------- Tabs ----------
 $('tab-sim').onclick = () => switchTab('sim');
@@ -236,6 +315,7 @@ $('b-connect').onclick = async () => {
 
 $('b-read').onclick = async () => {
   const addr = $('live-addr').value.trim();
+  $('live-out').textContent = '';
   if (!isAddress(addr)) {
     $('live-status').textContent = DEPLOYED
       ? 'Enter a valid address.'
