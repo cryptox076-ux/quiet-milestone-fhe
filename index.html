@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>QuietMilestone — confidential milestone escrow on BNB Chain</title>
-    <script type="module" crossorigin src="/quiet-milestone-fhe/assets/index-DZmPbeuW.js"></script>
-    <link rel="stylesheet" crossorigin href="/quiet-milestone-fhe/assets/index-DXyuCS7n.css">
+    <script type="module" crossorigin src="/assets/index-Dj4Ro7OQ.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BumkeiDg.css">
   </head>
   <body>
     <header class="top">
@@ -35,9 +35,17 @@
           <li data-step="3"><span>4</span>Refund / cancel</li>
         </ol>
 
+        <div class="card" style="margin-bottom: 16px">
+          <h2>Guided scenarios</h2>
+          <p class="hint">Each scenario resets the walkthrough and starts as a public observer. Switch viewers afterwards to compare what each party can decrypt.</p>
+          <button id="b-shortfall">Run underfunded escrow scenario</button>
+          <button id="b-refund-scenario" class="ghost">Run cancellation and refund scenario</button>
+        </div>
+
         <div class="grid">
           <div class="card">
             <h2>Client actions</h2>
+            <p id="control-hint" class="hint"></p>
             <label>Milestone amount (kept secret) <input id="m-amt" type="number" min="1" value="300" /></label>
             <button id="b-add">Add encrypted milestone</button>
             <label>Fund amount (kept secret) <input id="f-amt" type="number" min="1" value="1000" /></label>
