@@ -1,6 +1,6 @@
 # HackQuest submission draft
 
-Status: **draft, not submitted**. Prepared on 2026-12-29; updated on 2026-12-30.
+Status: **draft, not submitted**. Prepared on 2026-12-29; updated on 2027-01-01.
 Event: BNB Chain Privacy Hackathon, Zama Track.
 Items in square brackets must be completed or confirmed before submission.
 
@@ -56,8 +56,12 @@ The browser demo includes two repeatable guided scenarios: an underfunded escrow
 - Web demo: https://cryptox076-ux.github.io/quiet-milestone-fhe/
 - BSC testnet contract: [not yet deployed; deployer wallet needs BSC testnet tBNB from a faucet; add the address, deployment transaction, and BscScan link after deployment]
 - Token: cUSDCMock `0xbD875FBC6048461f703691793049Da082CeF9e78`
-- Demo video: [add public video URL; script in docs/demo-video-script.md]
+- Demo video: [add public video URL before final submission]. A two-minute draft with English captions and no audio is available in [docs/quiet-milestone-demo-draft.mp4](quiet-milestone-demo-draft.mp4). It shows the browser simulation only and should be updated after testnet deployment. Script: docs/demo-video-script.md.
 - X post: [add URL after the author confirms and publishes it]
+
+## Verification on 2027-01-01
+
+All 14 Hardhat contract tests and all 6 browser-walkthrough tests passed. The BSC testnet deployment had not yet taken place.
 
 ## Current limitations and next steps
 
@@ -72,3 +76,10 @@ The project and this text were prepared with AI assistance.
 ## Draft announcement
 
 > Building QuietMilestone for the BNB Chain Privacy Hackathon (Zama Track): milestone escrow for staged work, with encrypted deposits, payments, and refunds using Zama FHE and ERC-7984 tokens. Try the walkthrough: https://cryptox076-ux.github.io/quiet-milestone-fhe/
+
+## Checklist before final submission
+
+- [ ] Deploy the escrow to BSC testnet and add its contract address and BscScan link here and to the demo page.
+- [ ] Update the demo video with the deployed contract and publish it at a public URL.
+- [ ] Obtain the author's confirmation before registering or submitting on HackQuest.
+- [ ] Publish any announcement only after the author confirms it.

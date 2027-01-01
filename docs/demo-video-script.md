@@ -1,6 +1,6 @@
 # QuietMilestone demo video script (about 3 minutes)
 
-Draft, updated 2026-12-30. Not recorded yet. Target length: 2:45–3:00.
+Draft, updated 2027-01-01. A two-minute captioned draft of the browser simulation is available in [quiet-milestone-demo-draft.mp4](quiet-milestone-demo-draft.mp4). The final recording script below targets 2:45–3:00.
 Demo: https://cryptox076-ux.github.io/quiet-milestone-fhe/
 Repo: https://github.com/cryptox076-ux/quiet-milestone-fhe
 
